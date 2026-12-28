@@ -616,6 +616,21 @@ def test_glm_ar_estimates(rng, ar_vals):
     assert_almost_equal(yw[0], ar_vals, decimal=1)
 
 
+def test_glm_ar1_binning_rounds(monkeypatch):
+    """Test that AR1 coefficients are rounded to the nearest bin."""
+    monkeypatch.setattr(
+        "nilearn.glm.first_level.first_level._yule_walker",
+        lambda *_: np.array([[0.2999], [-0.2999], [-0.001], [0.001]]),
+    )
+    Y = np.ones((10, 4))
+    X = np.ones((10, 1))
+
+    labels, _ = run_glm(Y, X, "ar1", bins=100)
+
+    # values that round to zero share one label, with no "-0.0"
+    assert list(labels) == ["0.3", "-0.3", "0.0", "0.0"]
+
+
 def test_glm_ar_estimates_errors(rng):
     """Test Yule-Walker errors."""
     n, p = (1, 500)

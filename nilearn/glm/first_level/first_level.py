@@ -254,7 +254,7 @@ def run_glm(
         # Either bin the AR1 coefs or cluster ARN coefs
         if ar_order == 1:
             for idx in range(len(ar_coef_)):
-                ar_coef_[idx] = (ar_coef_[idx] * bins).astype(int) * 1.0 / bins
+                ar_coef_[idx] = np.round(ar_coef_[idx] * bins) / bins + 0.0
             labels = np.array([str(val) for val in ar_coef_])
         else:  # AR(N>1) case
             n_clusters = np.min([bins, Y.shape[1]])
